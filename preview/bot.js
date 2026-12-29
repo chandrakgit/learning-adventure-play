@@ -39,7 +39,7 @@ async function open(mode,title){const h=await wait(()=>has(mode==='p'?'Practice 
 async function run(){pre=document.createElement('pre');pre.style.cssText='background:#fff;color:#000;font-size:11px;white-space:pre-wrap';document.body.appendChild(pre);
  document.body.dispatchEvent(new Event('pointerdown',{bubbles:true}));
  for(const spec of P.get('bot').split(',')){const [mode,title]=spec.split(':');cur=title;const t0=Date.now();let kinds=new Set();
-  try{window.__q=null;await open(mode,title);
+  try{window.__q=null;await open(mode,title);if(P.get('stay')){await sleep(300);const a=P.get('stay');if(a==='bad'){const q=await wait(()=>window.__q);await solve(q,true)}return}
    if(P.get('blind')){let taps=0,miss=0,on=false;const end=Date.now()+(+P.get('blind'))*1000;while(Date.now()<end&&!won()){const again=has('Try a new one');const t=/Let's look together/.test(scr().textContent);if(t&&!on)miss++;on=t;if(again){again.click();taps++;await sleep(20);continue}const b=btns().filter(b=>!/Hear it again/.test(b.textContent));if(b.length){b[Math.floor(Math.random()*b.length)].click();taps++}await sleep(12)}res.push(`${title}: blind ${won()?'PASSED':'not passed'} taps=${taps} misses=${miss} dots=${''}`)}
    else{let rounds=0,misses=0,doMiss=!!P.get('miss');while(!won()&&rounds<14){const q=await wait(()=>window.__q&&!/Let's look together/.test(scr().textContent)&&!scr().querySelector('.animate-bounce-in')&&window.__q,9000);if(won())break;if(!q)throw new Error('no question');kinds.add(q.type);const bad=doMiss&&rounds%2===0;const prev=q;await solve(q,bad);
      if(bad){const p=await wait(()=>/Let's look together/.test(scr().textContent),3000);if(!p)throw new Error('miss did not teach '+q.type);const b=await wait(()=>has('Try a new one'),20000);if(!b)throw new Error('stuck teaching '+q.type);misses++;b.click();await wait(()=>window.__q!==prev,3000)}
@@ -48,7 +48,7 @@ async function run(){pre=document.createElement('pre');pre.style.cssText='backgr
     res.push(`${title}: ${won()?'ok':'NOT FINISHED'} rounds=${rounds} misses=${misses} [${[...kinds]}] ${((Date.now()-t0)/1000).toFixed(1)}s`)}
   }catch(e){res.push(title+': FAIL '+e.message)}
   show();
-  if(won()){const b=await wait(()=>has('Back to'),3000);b&&b.click()}else document.querySelector('.top-bar button')?.click();
+  if(won()){const b=await wait(()=>has('Back to'),3000);b&&b.click()}else document.querySelector('.top-bar button')?.click();if(P.get('home')){await sleep(150);document.querySelector('.top-bar button,button[aria-label=Home]')?.click()}
   await sleep(200)}
  res.push('ALL DONE');show()}
 if(P.get('bot'))window.addEventListener('load',()=>st(run,1000));})();
