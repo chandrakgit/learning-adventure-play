@@ -33,7 +33,7 @@ async function solve(q,bad){const chk=()=>has('✓ Check');const num=async()=>{a
  if(q.type==='proof'){await tap(exact(bad?q.o.find(o=>o!==q.a):q.a),'ans');await tap(exact(q.sents[q.proof[0]]),'proof');return tap(chk(),'check')}
  if(q.type==='tap'){const t=[...scr().querySelectorAll('.card button')];const k=q.tokens.slice(0,q.answer).filter(x=>x!==' ').length;await tap(t[bad?(k?0:1):k],'tok');return tap(chk(),'check')}
  if(q.type==='spaces'){let n=0;const s=aria('Space before').slice();if(bad){await tap(s[s.length-1])}else for(const w of q.w.slice(0,-1)){n+=w.length;await tap(aria('Space before')[n-1],'gap')}return tap(chk(),'check')}
- if(q.type==='steps'){const h=await wait(()=>!has('Hide them'),9000);if(!h)throw new Error('steps did not hide');const seen=[...scr().querySelectorAll('.card span')].map(x=>x.textContent).join('');if(!/^\?+$/.test(seen))throw new Error('steps still showing '+seen);const s=bad?[...q.steps].reverse():q.steps;const N=window.__names;for(const e of s)await tap(btns().find(b=>b.textContent.startsWith(e)),'step');return tap(chk(),'check')}
+ if(q.type==='steps'){const h0=Date.now(),h=await wait(()=>!has('Hide them'),20000);(window.__hid=window.__hid||[]).push(((Date.now()-h0)*speed/1000).toFixed(1));if(!h)throw new Error('steps did not hide');const seen=[...scr().querySelectorAll('.card span')].map(x=>x.textContent).join('');if(!/^\?+$/.test(seen))throw new Error('steps still showing '+seen);const s=bad?[...q.steps].reverse():q.steps;const N=window.__names;for(const e of s)await tap(btns().find(b=>b.textContent.startsWith(e)),'step');return tap(chk(),'check')}
  if(q.type==='story'){const o=bad?[2,1,0]:[0,1,2];for(const i of o)await tap(btns().find(b=>b.textContent===q.s.steps[i][0]),'card');await tap(chk(),'check');if(bad)return;await tap(await wait(()=>exact(q.s.detail.words[0][0])),'word');await tap(await wait(()=>has('happy')),'feel');return}
  throw new Error('no solver '+q.type)}
 async function open(mode,title){const h=await wait(()=>has(mode==='p'?'Practice Mode':'Start the Show')||[...scr().querySelectorAll('div')].find(d=>!d.children.length&&d.textContent.trim()===title),3000);if(h&&h.tagName==='BUTTON')h.click();const l=await wait(()=>[...document.querySelectorAll('.screen div')].find(d=>!d.children.length&&d.textContent.trim()===title),3000);if(!l)throw new Error('level not found');l.click();await sleep(150)}
@@ -53,5 +53,5 @@ async function run(){pre=document.createElement('pre');pre.style.cssText='backgr
   if(won()){const b=await wait(()=>has('Back to'),3000);b&&b.click()}else document.querySelector('.top-bar button')?.click();if(P.get('home')){await sleep(150);document.querySelector('.top-bar button,button[aria-label=Home]')?.click()}
   await sleep(200)}
  if(P.get('parent')){document.querySelector('button[aria-label=Home]')?.click();await sleep(300);(await wait(()=>has('Parent Zone')))?.click();await sleep(300);for(const d of '2468'){exact(d)?.click();await sleep(150)}await sleep(500)}
- res.push('ALL DONE');show()}
+ if(window.__hid)res.push('steps hid after s: '+window.__hid);res.push('ALL DONE');show()}
 if(P.get('bot'))window.addEventListener('load',()=>st(run,1000));})();
